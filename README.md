@@ -1,287 +1,310 @@
-# 🚀 MERN Stack - Séance 9 Finale : Google Gemini AI & Cloud Deployment
+# 🚀 MERN Stack + Google Gemini AI - Full-Stack Application
 
-Application Full-Stack MERN avec intégration de **Google Gemini AI** (Free Tier) pour la génération automatique de contenu et le résumé d'articles, déployée sur MongoDB Atlas, Render et Vercel.
+**MERN Stack Session 9 Final Project** - By Rihem Ben Tekaya  
+École Polytechnique de Sousse - 2026-2027
 
-## 📋 Fonctionnalités
+[![Live Demo](https://img.shields.io/badge/demo-live-success)](https://github.com/RihemBenTekaya/mern-gemini-portail)
+[![GitHub](https://img.shields.io/badge/github-repository-blue)](https://github.com/RihemBenTekaya/mern-gemini-portail)
 
-### ✨ Frontend (React + Redux Toolkit + React Router)
-- 🔐 Authentification JWT avec Redux Toolkit (`authSlice`)
-- 📝 CRUD Articles (Création, Liste, Détail)
-- 🤖 **Génération de brouillon avec Gemini AI** (bouton violet dans ArticleCreate)
-- 📊 **Résumé en 3 points clés** avec estimation du temps de lecture (ArticleDetail)
-- 🎨 Navigation SPA sans rechargement (React Router)
-- 🛡️ Routes protégées (`ProtectedRoute.jsx`)
+## 📋 Table of Contents
+- [Features](#-features)
+- [Architecture](#-architecture)
+- [Technologies](#-technologies)
+- [Local Setup](#-local-setup)
+- [Cloud Deployment](#-cloud-deployment)
+- [API Documentation](#-api-documentation)
+- [Security](#-security)
 
-### ⚙️ Backend (Express + MongoDB/Mongoose + JWT)
-- 🔒 Architecture BFF (Backend-for-Frontend) pour protéger la clé Gemini
-- 🧠 **Prompts structurés en 5 piliers** (ROLE, PUBLIC, FORMAT, TÂCHE, SÉCURITÉ)
-- 🔑 Middleware JWT (`protect`) pour sécuriser les endpoints IA
-- 📡 Routes IA : `POST /api/ai/draft` (JWT requis) et `POST /api/ai/summarize`
-- ✅ Sonde de santé : `GET /api/health`
-- 🌍 CORS configuré avec liste blanche dynamique
+## ✨ Features
 
-## 🛠️ Installation Locale
+### Core Features
+- ✅ **React Router SPA** - Multi-page navigation with protected routes
+- ✅ **Redux Toolkit** - State management with authSlice
+- ✅ **JWT Authentication** - Secure Bearer token with auto-interceptor
+- ✅ **Google Gemini AI Integration** - Free Tier `gemini-3.5-flash-lite`
+  - 📝 AI-powered article draft generation
+  - 🎯 Smart 3-point article summarization with JSON output
+  - 🔒 BFF (Backend-for-Frontend) architecture - API key protected server-side
 
-### Prérequis
-- Node.js 18+ et npm
+### Technical Highlights
+- 🏗️ **Structured AI Prompts** - 5-pillar prompt engineering (ROLE, PUBLIC, FORMAT, TACHE, SECURITE)
+- 🛡️ **Security First** - JWT middleware, CORS whitelist, .env secrets protection
+- ☁️ **Cloud-Ready** - MongoDB Atlas + Render (API) + Vercel (Frontend)
+- 📊 **Health Check** - `/api/health` endpoint for monitoring
+- 🔄 **SPA Routing Fix** - `vercel.json` prevents 404 on F5 refresh
+
+## 🏛️ Architecture
+
+```
+┌─────────────┐    HTTPS/JWT     ┌──────────────┐    Private    ┌──────────────┐
+│   Vercel    │ ───────────────> │    Render    │ ────────────> │ MongoDB      │
+│  (React +   │   Bearer Token   │  (Express +  │  MONGO_URI    │ Atlas M0     │
+│   Vite)     │                  │   Node.js)   │               │ (Free Tier)  │
+└─────────────┘                  └──────────────┘               └──────────────┘
+                                        │
+                                        │ GEMINI_API_KEY
+                                        │ (Server-side only)
+                                        ▼
+                                 ┌──────────────┐
+                                 │ Google       │
+                                 │ Gemini AI    │
+                                 │ (Free Tier)  │
+                                 └──────────────┘
+```
+
+**BFF Security Pattern**: The frontend NEVER has access to `GEMINI_API_KEY`. All AI calls go through the Express proxy protected by JWT middleware.
+
+## 🛠️ Technologies
+
+### Frontend
+- **React 18** - UI library
+- **Vite** - Build tool & dev server
+- **React Router 6** - Client-side routing
+- **Redux Toolkit** - State management
+- **Axios** - HTTP client with interceptors
+
+### Backend
+- **Express.js** - REST API framework
+- **MongoDB + Mongoose** - Database & ODM
+- **JWT (jsonwebtoken)** - Authentication
+- **bcryptjs** - Password hashing
+- **@google/genai** - Official Gemini SDK
+- **dotenv** - Environment variables
+- **cors** - Cross-Origin Resource Sharing
+
+### Cloud Infrastructure
+- **Vercel** - Frontend hosting (CDN Edge)
+- **Render** - Backend hosting (Node.js PaaS)
+- **MongoDB Atlas** - Database (M0 Free Tier)
+- **Google AI Studio** - Gemini API (Free Tier)
+
+## 🚀 Local Setup
+
+### Prerequisites
+- Node.js 18+ and npm
 - Git
+- Google Gemini API key (free from [Google AI Studio](https://aistudio.google.com/apikey))
 
-### Étapes
+### Installation
 
-1. **Cloner le projet**
-   ```bash
-   git clone https://github.com/RihemBenTekaya/mern-gemini-portail.git
-   cd mern-gemini-portail
-   ```
-
-2. **Installer les dépendances**
-   ```bash
-   npm install
-   ```
-
-3. **Configurer les variables d'environnement**
-   ```bash
-   cp .env.example .env
-   ```
-   
-   Éditez `.env` et ajoutez votre clé Gemini :
-   ```env
-   GEMINI_API_KEY=AIzaSy...  # Obtenez-la sur https://aistudio.google.com/apikey
-   GEMINI_MODEL=gemini-3.5-flash-lite
-   MONGO_URI=                 # Optionnel (laissez vide pour mode mémoire)
-   JWT_SECRET=polytech_mern_2026_secret_key
-   CORS_ORIGINS=http://localhost:5173
-   ```
-
-4. **Lancer l'application (2 terminaux)**
-   
-   **Terminal 1 - Serveur Express (port 5000) :**
-   ```bash
-   npm run server
-   ```
-   
-   **Terminal 2 - Client React Vite (port 5173) :**
-   ```bash
-   npm run dev
-   ```
-
-5. **Tester l'application**
-   - Ouvrez http://localhost:5173
-   - Connectez-vous avec : `etudiant@polytecsousse.tn` / `mern2026`
-   - Allez sur **+ Publier (IA)** → Testez "Générer brouillon (Gemini)"
-
-## ☁️ Déploiement Cloud (Production)
-
-### Phase A : GitHub
 ```bash
-git init
+# 1. Clone the repository
+git clone https://github.com/RihemBenTekaya/mern-gemini-portail.git
+cd mern-gemini-portail
+
+# 2. Install dependencies
+npm install
+
+# 3. Create .env file from example
+cp .env.example .env
+
+# 4. Edit .env and add your credentials:
+#    GEMINI_API_KEY=your_key_from_google_ai_studio
+#    JWT_SECRET=your_random_secret_phrase
+#    CORS_ORIGINS=http://localhost:5173
+#    (Leave MONGO_URI empty for memory-mode demo)
+```
+
+### Running Locally
+
+**You need 2 terminals:**
+
+```bash
+# Terminal 1 - Start Express API server (port 5000)
+npm run server
+
+# Terminal 2 - Start Vite dev server (port 5173)
+npm run dev
+```
+
+Then open: **http://localhost:5173**
+
+### Test Login Credentials
+- **Email**: `etudiant@polytecsousse.tn`
+- **Password**: `mern2026`
+
+### Local Testing Checklist
+1. ✅ `/api/health` returns HTTP 200 OK
+2. ✅ Login works and stores JWT token
+3. ✅ "Generate draft (Gemini)" button works in `/nouveau`
+4. ✅ Trying `/api/ai/draft` without login returns 401
+
+## ☁️ Cloud Deployment
+
+### Phase A: GitHub Setup ✅ DONE
+```bash
 git add .
-git commit -m "MERN Final with Gemini AI"
-git branch -M main
-git remote add origin https://github.com/RihemBenTekaya/YOUR_REPO.git
+git commit -m "MERN Final Project"
 git push -u origin main
 ```
 
-### Phase B : MongoDB Atlas (Base de Données)
-1. Créer un compte gratuit sur https://www.mongodb.com/cloud/atlas
-2. Créer un cluster **M0 Free** (région Frankfurt/Paris)
-3. **Database Access** → Créer un utilisateur (ex: `polytech_user`)
-4. **Network Access** → Autoriser `0.0.0.0/0` (pour Render)
-5. **Connect** → Drivers → Copier l'URI de connexion :
+### Phase B: MongoDB Atlas (Free M0)
+
+1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+2. Create **M0 Free** cluster (Frankfurt or Paris region)
+3. **Database Access** → Add user (e.g., `polytech_user` with simple password)
+4. **Network Access** → Allow `0.0.0.0/0` (for Render dynamic IPs)
+5. **Connect** → Drivers → Copy connection string:
    ```
-   mongodb+srv://polytech_user:MOT_DE_PASSE@cluster0...mongodb.net/mern_blog
+   mongodb+srv://polytech_user:PASSWORD@cluster0...mongodb.net/mern_blog
    ```
 
-### Phase C : Render (Backend API Express)
-1. Aller sur https://render.com → **New + → Web Service**
-2. Connecter votre dépôt GitHub
-3. Configuration :
-   - **Runtime:** Node
-   - **Build Command:** `npm install`
-   - **Start Command:** `node server/server.js`
-   - **Instance Type:** Free
+### Phase C: Render (Backend API)
 
-4. **Environment Variables** (cliquer sur "Add Environment Variable") :
+1. Go to [Render](https://render.com) → **New +** → **Web Service**
+2. Connect your GitHub repository
+3. Settings:
+   - **Runtime**: Node
+   - **Build Command**: `npm install`
+   - **Start Command**: `node server/server.js`
+   - **Instance Type**: Free
+
+4. **Environment Variables**:
    ```
-   MONGO_URI=mongodb+srv://polytech_user:PASSWORD@cluster0...
+   MONGO_URI=mongodb+srv://polytech_user:PASSWORD@...
    JWT_SECRET=polytech_sousse_jwt_2026_prod
    GEMINI_API_KEY=AIzaSy...
    CORS_ORIGINS=http://localhost:5173
    ```
 
-5. Cliquer **Deploy Web Service**
-6. Une fois "Live", noter l'URL : `https://YOUR-APP.onrender.com`
-7. Tester : `https://YOUR-APP.onrender.com/api/health` → doit retourner 200 OK
+5. Click **Deploy** → Wait for "Live" status
+6. Test: `https://YOUR-APP.onrender.com/api/health` → Should return 200 OK
 
-### Phase D : Vercel (Frontend React)
-1. Aller sur https://vercel.com → **Add New... → Project**
-2. Importer votre dépôt GitHub
-3. Configuration auto-détectée :
-   - Framework: Vite
-   - Build Command: `npm run build`
-   - Output Directory: `dist`
+### Phase D: Vercel (Frontend)
 
-4. **Environment Variables** :
+1. Go to [Vercel](https://vercel.com) → **Add New...** → **Project**
+2. Import your GitHub repository
+3. Settings (auto-detected):
+   - **Framework Preset**: Vite
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+
+4. **Environment Variables**:
    ```
    VITE_API_URL=https://YOUR-APP.onrender.com/api
    ```
+   ⚠️ **NO trailing slash `/`**
 
-5. Cliquer **Deploy**
-6. Copier l'URL Vercel : `https://YOUR-APP.vercel.app`
+5. Click **Deploy** → Copy your Vercel URL
 
-7. **⚠️ IMPORTANT - Mettre à jour CORS sur Render** :
-   - Retourner sur Render → Environment
-   - Modifier `CORS_ORIGINS` :
+6. **🔴 IMPORTANT - Update CORS on Render**:
+   - Go back to Render → **Environment**
+   - Update `CORS_ORIGINS`:
      ```
      http://localhost:5173,https://YOUR-APP.vercel.app
      ```
-   - Save Changes (redéploiement automatique ~30s)
+   - **Save Changes** (auto-redeploys in ~30 seconds)
 
-### ✅ Test Final
-1. Ouvrir `https://YOUR-APP.vercel.app`
-2. Se connecter
-3. Aller sur `/nouveau` et appuyer sur **F5** → aucune erreur 404 (grâce à `vercel.json`)
-4. Cliquer "Générer brouillon (Gemini)" → le texte apparaît
-5. Publier → Consulter l'article → "Résumer en 3 points clés"
+### Final Verification
+1. Open `https://YOUR-APP.vercel.app`
+2. Login with `etudiant@polytecsousse.tn` / `mern2026`
+3. Go to `/nouveau` → Press **F5** → Should NOT get 404
+4. Click "Generate draft (Gemini)" → Should generate text
+5. Publish article → View it → Click "Summarize" → Should show 3 key points
 
-## 🔒 Sécurité
+## 📡 API Documentation
 
-- ✅ Clé Gemini **jamais exposée** au navigateur (architecture BFF)
-- ✅ `.env` dans `.gitignore` (jamais pushed sur GitHub)
-- ✅ JWT vérifié par middleware `protect` sur `/api/ai/draft`
-- ✅ CORS strict avec liste blanche
-- ✅ Prompts structurés avec balises `<sujet>` contre le Prompt Injection
-
-## 📚 Structure du Projet
-
+### Public Endpoints
 ```
-mon-portail-router-starter/
-├── server/
-│   ├── middleware/
-│   │   └── authMiddleware.js      # Middleware JWT protect
-│   ├── routes/
-│   │   ├── authRoutes.js          # POST /api/auth/login
-│   │   └── aiRoutes.js            # POST /api/ai/draft & /summarize
-│   ├── services/
-│   │   └── geminiService.js       # Prompts structurés (5 piliers)
-│   └── server.js                  # Express + CORS + Health Check
-├── src/
-│   ├── components/
-│   │   ├── Navbar.jsx
-│   │   ├── Footer.jsx
-│   │   └── ProtectedRoute.jsx     # HOC pour routes protégées
-│   ├── layouts/
-│   │   └── RootLayout.jsx         # Layout avec Outlet
-│   ├── pages/
-│   │   ├── Accueil.jsx
-│   │   ├── APropos.jsx
-│   │   ├── Login.jsx
-│   │   ├── ArticleList.jsx
-│   │   ├── ArticleDetail.jsx      # Résumé IA en 3 points
-│   │   ├── ArticleCreate.jsx      # Génération brouillon IA
-│   │   └── NotFound.jsx
-│   ├── redux/
-│   │   ├── store.js               # Redux store
-│   │   └── authSlice.js           # État auth (token, user)
-│   ├── services/
-│   │   └── api.js                 # Axios + intercepteur Bearer
-│   ├── App.jsx                    # Routes React Router
-│   ├── main.jsx                   # Point d'entrée
-│   └── index.css
-├── .env.example                   # Template des variables
-├── .gitignore                     # .env, node_modules, dist
-├── vercel.json                    # Réécriture SPA (anti-404 F5)
-├── vite.config.js
-└── package.json
+GET  /api/health          → Server health check
+POST /api/auth/login      → Login and get JWT token
+GET  /api/articles        → List all articles
+GET  /api/articles/:id    → Get single article
 ```
 
-## 🧪 Architecture Technique
-
-### Prompts Structurés (5 Piliers)
-Chaque appel à Gemini suit cette structure dans `geminiService.js` :
-
-| Pilier | Contenu | SDK Field |
-|--------|---------|-----------|
-| **ROLE** | "Agis en tant qu'ingénieur logiciel senior MERN..." | `system_instruction` |
-| **PUBLIC** | "Étudiants ingénieurs et développeurs Full-Stack" | `system_instruction` |
-| **FORMAT** | "3 paragraphes, 90-130 mots, texte brut sans Markdown" | `system_instruction` |
-| **TÂCHE** | "Rédige un brouillon d'article technique sur..." | `input` |
-| **SÉCURITÉ** | Balises `<sujet>${titre}</sujet>` + règle anti-injection | `system_instruction + input` |
-
-### Flux BFF Sécurisé
+### Protected Endpoints (Require JWT Bearer Token)
 ```
-React (ArticleCreate.jsx)
-  → POST /api/ai/draft { titre } + Bearer token
-    → Express (aiRoutes.js)
-      → Middleware protect (vérifie JWT)
-        → geminiService.js (lit process.env.GEMINI_API_KEY)
-          → Google Gemini API (gemini-3.5-flash-lite Free Tier)
-            → Réponse JSON { brouillon }
-              → setContenu(brouillon)
-                → <textarea> pré-rempli
+POST /api/articles        → Create new article
+POST /api/ai/draft        → Generate article draft with Gemini
+POST /api/ai/summarize    → Summarize article in 3 key points (JSON)
 ```
 
-## 🎓 Travaux Pratiques Réalisés
+### Example: Generate AI Draft
 
-### ✅ Séance 7 : React Router + Axios
-- Navigation SPA avec `<BrowserRouter>`, `<Routes>`, `<Route>`
-- Layouts avec `<Outlet>`
-- Communication Front/Back avec Axios
+**Request:**
+```bash
+POST /api/ai/draft
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+Content-Type: application/json
 
-### ✅ Séance 8 : Redux Toolkit + JWT
-- État global avec `authSlice` (token, user, login, logout)
-- Intercepteur Axios pour Bearer token automatique
-- Middleware Express `protect` avec `jwt.verify`
-- Routes protégées côté React (`ProtectedRoute.jsx`)
+{
+  "titre": "Architecture BFF pour Google Gemini"
+}
+```
 
-### ✅ Séance 9 : Gemini AI + Déploiement Cloud
-- Architecture BFF pour protéger les clés API
-- Prompts structurés en 5 piliers (ROLE, PUBLIC, FORMAT, TÂCHE, SÉCURITÉ)
-- Génération de contenu et résumé JSON structuré
-- Déploiement multi-cloud (Atlas, Render, Vercel)
+**Response:**
+```json
+{
+  "brouillon": "Dans une application MERN moderne, toute clé d'intelligence artificielle doit rester strictement isolée côté serveur Express (pattern Backend-for-Frontend). Le client React envoie le jeton JWT accompagné du sujet demandé, puis le routeur Express /api/ai/draft vérifie le middleware protect et interroge gemini-3.5-flash-lite en lisant process.env.GEMINI_API_KEY côté serveur. La bonne pratique impose de formuler un prompt structuré autour de 5 blocs nommés (ROLE, PUBLIC, FORMAT, TACHE, SECURITE) et d'isoler les données utilisateur entre balises <sujet> pour éviter le prompt injection."
+}
+```
 
-## 📊 Technologies Utilisées
+## 🔒 Security
 
-**Frontend:**
-- ⚛️ React 18 + Vite
-- 🗺️ React Router 6
-- 🔄 Redux Toolkit (@reduxjs/toolkit)
-- 📡 Axios + Intercepteurs
+### Best Practices Implemented
+✅ **API Keys Protection** - All secrets in `.env` (never committed to Git)  
+✅ **JWT Middleware** - Bearer tokens verified on every protected route  
+✅ **CORS Whitelist** - Only allowed origins can access the API  
+✅ **BFF Pattern** - Gemini API key hidden from frontend  
+✅ **Prompt Injection Defense** - User input wrapped in `<sujet>` tags  
+✅ **Password Hashing** - bcryptjs with salt rounds  
+✅ **Environment Separation** - Different configs for dev/prod  
 
-**Backend:**
-- 🟢 Node.js + Express
-- 🍃 MongoDB + Mongoose
-- 🔐 JWT (jsonwebtoken)
-- 🤖 Google Gemini AI (@google/genai)
+### Security Checklist
+- ✅ `.env` is in `.gitignore`
+- ✅ No API keys in frontend code
+- ✅ No hardcoded secrets
+- ✅ HTTPS enforced in production
+- ✅ CORS properly configured
+- ✅ JWT tokens expire after reasonable time
 
-**DevOps:**
-- 🌐 Vercel (CDN Edge)
-- 🚀 Render (Node PaaS)
-- 🗄️ MongoDB Atlas (M0 Free)
-- 🔧 Git + GitHub
+## 🎓 Learning Outcomes (TP Session 9)
 
-## 🐛 Diagnostic des Erreurs Communes
+This project demonstrates mastery of:
 
-| Erreur | Cause | Solution |
-|--------|-------|----------|
-| 404 NOT_FOUND sur F5 (Vercel) | Pas de réécriture SPA | Vérifier `vercel.json` avec `rewrites` |
-| CORS blocked Vercel ↔ Render | URL Vercel absente de `CORS_ORIGINS` | Ajouter URL complète (sans slash final) sur Render |
-| HTTP 401 sur `/api/ai/draft` | Utilisateur non connecté | Se connecter d'abord (`/login`) |
-| 502 Bad Gateway (Render) | Port fixe au lieu de `process.env.PORT` | Utiliser `process.env.PORT \|\| 5000` |
-| Clé API exposée sur GitHub | `.env` pas dans `.gitignore` | Révoquer la clé, ajouter `.env` à `.gitignore` |
+1. **Structured Prompt Engineering** - 5-pillar method (ROLE, PUBLIC, FORMAT, TACHE, SECURITE)
+2. **BFF Architecture** - Backend-for-Frontend pattern for LLM API protection
+3. **JWT Security** - Bearer tokens with Axios interceptors
+4. **Cloud Deployment** - Multi-provider infrastructure (Atlas, Render, Vercel)
+5. **Full-Stack Integration** - React + Redux + Express + MongoDB + AI
 
-## 👨‍💻 Auteur
+## 📝 License & Credits
 
-**Rihem Ben Tekaya**  
-École Polytechnique de Sousse - 5ème Année Ingénieur  
-Cours MERN Stack - Dr. Abdelweheb GUEDDES - 2026-2027
-
-## 📝 Licence
-
-Projet académique - École Polytechnique de Sousse
+**Author**: Rihem Ben Tekaya  
+**Course**: MERN Stack - École Polytechnique de Sousse  
+**Instructor**: Dr. Abdelweheb GUEDDES  
+**Academic Year**: 2026-2027
 
 ---
 
-**🎉 Projet Final MERN Stack Complété avec Succès !**
+**⭐ If this project helped you, please star the repository!**
 
-Pour toute question sur le déploiement ou l'intégration Gemini, consulter les logs Render/Vercel ou tester `/api/health`.
+## 🐛 Troubleshooting
+
+### Common Issues
+
+**1. CORS Error between Vercel and Render**
+- ✅ Check `CORS_ORIGINS` on Render includes your exact Vercel URL (no trailing slash)
+- ✅ Redeploy Render after updating environment variables
+
+**2. 404 on F5 refresh on Vercel**
+- ✅ Verify `vercel.json` exists with rewrites rule
+- ✅ Redeploy Vercel
+
+**3. HTTP 401 on /api/ai/draft**
+- ✅ Login first to get JWT token
+- ✅ Check Redux store has token: `store.getState().auth.token`
+
+**4. Gemini API Error**
+- ✅ Verify `GEMINI_API_KEY` is set in Render environment
+- ✅ Check key is valid at [Google AI Studio](https://aistudio.google.com/apikey)
+- ✅ Demo mode activates automatically if key is missing
+
+**5. MongoDB Connection Failed**
+- ✅ Check `MONGO_URI` format: `mongodb+srv://user:pass@cluster.mongodb.net/dbname`
+- ✅ Verify IP whitelist includes `0.0.0.0/0`
+- ✅ App works in memory-mode if MONGO_URI is empty
+
+---
+
+**Need Help?** Open an issue on GitHub or contact the instructor.
